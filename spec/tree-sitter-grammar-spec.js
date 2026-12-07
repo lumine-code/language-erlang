@@ -15,4 +15,18 @@ describe("Erlang Tree-sitter grammar", () => {
   it("tokenizes the fixture", async () => {
     await runGrammarTests(path.join(__dirname, "fixtures", "sample.erl"), /%/);
   });
+
+  it("parses parenthesized casts with expression operands", async () => {
+    const editor = await lumine.workspace.open();
+    editor.setText("casts(Acc) -> {(#{} :: map()), (setelement(1, Acc, ok) :> tuple())}.\n");
+    editor.setGrammar(lumine.grammars.grammarForScopeName("source.erlang"));
+    await editor.languageMode.ready;
+
+    const root = editor.languageMode.tree.rootNode;
+    expect(root.hasError).toBe(false);
+    expect(root.descendantsOfType("cast_type").map((node) => node.text)).toEqual([
+      ":: map()",
+      ":> tuple()",
+    ]);
+  });
 });
