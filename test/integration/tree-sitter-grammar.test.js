@@ -1,3 +1,5 @@
+const { describe, beforeEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const path = require("path");
 
 // Asserts the scopes the grammar actually produces, using the fixture beside
@@ -13,7 +15,7 @@ describe("Erlang Tree-sitter grammar", () => {
   });
 
   it("tokenizes the fixture", async () => {
-    await runGrammarTests(path.join(__dirname, "fixtures", "sample.erl"), /%/);
+    await runGrammarTests(path.join(__dirname, "../../spec/fixtures", "sample.erl"), /%/);
   });
 
   it("parses parenthesized casts with expression operands", async () => {
@@ -23,10 +25,10 @@ describe("Erlang Tree-sitter grammar", () => {
     await editor.languageMode.ready;
 
     const root = editor.languageMode.tree.rootNode;
-    expect(root.hasError).toBe(false);
-    expect(root.descendantsOfType("cast_type").map((node) => node.text)).toEqual([
-      ":: map()",
-      ":> tuple()",
-    ]);
+    assert.equal(root.hasError, false);
+    assert.deepEqual(
+      root.descendantsOfType("cast_type").map((node) => node.text),
+      [":: map()", ":> tuple()"],
+    );
   });
 });
